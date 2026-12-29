@@ -24,6 +24,8 @@ O criador consulta os endereços na API pública Nominatim do OpenStreetMap e ca
 
 O Leaflet exibe as rotas usando tiles do OpenStreetMap, exigindo conexão com a internet. O tempo é uma estimativa do serviço de rotas, não uma previsão de tráfego em tempo real.
 
+O visualizador é uma demonstração, não representa uma corrida real nem é uma tela oficial da 99. Motorista e placa são dados fictícios gerados por corrida; placas aparecem com o prefixo `DEMO-` e não correspondem ao formato de uma placa real.
+
 ## GitHub Pages
 
 O deploy é feito pelo workflow `.github/workflows/deploy.yml` em cada `push` para `main` (ou manualmente pelo Actions). Antes do primeiro deploy:

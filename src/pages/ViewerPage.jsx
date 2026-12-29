@@ -16,9 +16,9 @@ import './ViewerPage.css';
 const RideMap = lazy(() => import('../components/RideMap.jsx'));
 
 const STATUS_LABELS = {
-  pending: 'Aguardando início',
-  in_progress: 'Corrida em andamento',
-  completed: 'Corrida concluída',
+  pending: 'Simulação aguardando início',
+  in_progress: 'Simulação em andamento',
+  completed: 'Simulação concluída',
 };
 
 export default function ViewerPage({ rideId }) {
@@ -123,6 +123,12 @@ export default function ViewerPage({ rideId }) {
         >
           <span aria-hidden="true" />
           {statusLabel}
+        </span>
+        <span
+          className="ride-viewer__demo-badge"
+          aria-label="Demonstração com dados fictícios"
+        >
+          DEMONSTRAÇÃO
         </span>
         {!hasValidRoute && (
           <span className="ride-viewer__route-warning">

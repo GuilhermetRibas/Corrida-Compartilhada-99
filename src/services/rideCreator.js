@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient.js';
 import { geocodeAddress } from './geocoding.js';
 import { getDrivingRoute } from './routing.js';
+import { generateDemoRideDetails } from '../utils/generators.js';
 
 export async function createRide({ origin, destination }) {
   const originAddress = typeof origin === 'string' ? origin.trim() : '';
@@ -15,9 +16,10 @@ export async function createRide({ origin, destination }) {
   const dropoff = await geocodeAddress(destinationAddress);
   const route = await getDrivingRoute(pickup, dropoff);
   const id = crypto.randomUUID();
+  const demoDetails = generateDemoRideDetails(id);
   const { error } = await supabase.from('rides').insert({
     id,
-    provider: '99',
+    provider: 'Demonstração',
     pickup: {
       address: pickup.address,
       query: originAddress,
@@ -33,8 +35,8 @@ export async function createRide({ origin, destination }) {
     polyline: route.polyline,
     duration_sec: route.duration_sec,
     started_at: new Date().toISOString(),
-    driver: {},
-    vehicle: {},
+    driver: demoDetails.driver,
+    vehicle: demoDetails.vehicle,
   });
 
   if (error) {

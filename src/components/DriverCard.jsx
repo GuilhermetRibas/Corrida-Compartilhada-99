@@ -1,4 +1,5 @@
 import React from 'react';
+import { generateDemoRideDetails } from '../utils/generators.js';
 
 const STATUS_LABELS = {
   pending: 'Aguardando início',
@@ -28,58 +29,6 @@ function getLocationLabel(location) {
   }
 
   return '';
-}
-
-function getField(record, properties) {
-  if (!record || typeof record !== 'object') {
-    return '';
-  }
-
-  for (const property of properties) {
-    const value = record[property];
-    if (typeof value === 'string' && value.trim()) {
-      return value.trim();
-    }
-    if (typeof value === 'number') {
-      return String(value);
-    }
-  }
-
-  return '';
-}
-
-function getDriverDetails(driver) {
-  if (typeof driver === 'string') {
-    return driver.trim();
-  }
-
-  const name = getField(driver, ['name', 'full_name', 'driver_name']);
-  const rating = getField(driver, ['rating', 'score']);
-  const details = [
-    rating ? `Nota ${rating}` : '',
-    getField(driver, ['phone', 'phone_number']),
-  ].filter(Boolean);
-
-  if (name && details.length) {
-    return `${name} · ${details.join(' · ')}`;
-  }
-
-  return name || details.join(' · ') || 'Dados do motorista indisponíveis';
-}
-
-function getVehicleDetails(vehicle) {
-  if (typeof vehicle === 'string') {
-    return vehicle.trim();
-  }
-
-  const details = [
-    getField(vehicle, ['make', 'brand', 'manufacturer']),
-    getField(vehicle, ['model', 'name']),
-    getField(vehicle, ['color', 'colour']),
-    getField(vehicle, ['plate', 'license_plate', 'registration']),
-  ].filter(Boolean);
-
-  return details.join(' · ') || 'Dados do veículo indisponíveis';
 }
 
 function buildDirectionsFallback(origin, destination) {
@@ -133,6 +82,7 @@ function formatDuration(seconds) {
 }
 
 export default function DriverCard({ ride, simulation }) {
+  const demoDetails = generateDemoRideDetails(ride.id);
   const originValue = getLocationLabel(ride.pickup);
   const destinationValue = getLocationLabel(ride.dropoff);
   const origin = originValue || 'Origem não informada';
@@ -145,10 +95,8 @@ export default function DriverCard({ ride, simulation }) {
     <section className="ride-card" aria-label="Informações da corrida">
       <div className="ride-card__heading">
         <div>
-          <p className="ride-card__eyebrow">
-            {ride.provider || 'Corrida compartilhada'}
-          </p>
-          <h1>Resumo da corrida</h1>
+          <p className="ride-card__eyebrow">Simulação de viagem</p>
+          <h1>Sua viagem</h1>
         </div>
         <span
           className={`ride-card__status ride-card__status--${simulation?.status || 'invalid'}`}
@@ -157,6 +105,14 @@ export default function DriverCard({ ride, simulation }) {
             ? STATUS_LABELS[simulation.status]
             : 'Simulação inválida'}
         </span>
+      </div>
+
+      <div className="ride-card__demo-notice" role="note">
+        <span>DEMO</span>
+        <p>
+          Motorista e placa são fictícios. Esta tela não representa uma corrida
+          real.
+        </p>
       </div>
 
       <dl className="ride-card__locations">
@@ -171,13 +127,31 @@ export default function DriverCard({ ride, simulation }) {
       </dl>
 
       <div className="ride-card__details">
-        <div>
-          <h2>Motorista</h2>
-          <p>{getDriverDetails(ride.driver)}</p>
+        <div className="ride-card__driver">
+          <span className="ride-card__avatar" aria-hidden="true">
+            D
+          </span>
+          <div className="ride-card__person">
+            <h2>Motorista de demonstração</h2>
+            <p>{demoDetails.driver.name}</p>
+          </div>
         </div>
-        <div>
-          <h2>Veículo</h2>
-          <p>{getVehicleDetails(ride.vehicle)}</p>
+        <div className="ride-card__vehicle">
+          <span className="ride-card__vehicle-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 13l1.2-4A2 2 0 0 1 8.1 7.5h7.8A2 2 0 0 1 17.8 9l1.2 4v5h-2v-1.5H7V18H5v-5zm2.2-1h9.6l-.8-3H8l-.8 3zm.1 2.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm9.4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+            </svg>
+          </span>
+          <div className="ride-card__person">
+            <h2>Veículo simulado</h2>
+            <p>
+              {demoDetails.vehicle.model} · {demoDetails.vehicle.color}
+            </p>
+          </div>
+          <div className="ride-card__plate">
+            <span>Placa fictícia</span>
+            <strong>{demoDetails.vehicle.plate}</strong>
+          </div>
         </div>
       </div>
 
