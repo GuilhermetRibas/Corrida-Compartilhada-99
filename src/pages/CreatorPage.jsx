@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createRide } from '../services/rideCreator.js';
+import './CreatorPage.css';
 
 export default function CreatorPage() {
   const [origin, setOrigin] = useState('');
@@ -43,60 +44,166 @@ export default function CreatorPage() {
   }
 
   return (
-    <main>
-      <h1>Gerador de corridas 99</h1>
-      <p>
-        Informe endereços com rua, número, cidade e estado para calcular uma rota
-        real.
-      </p>
-      <form onSubmit={handleSubmit} aria-busy={isSaving}>
-        <label>
-          Origem
-          <input
-            required
-            autoComplete="street-address"
-            value={origin}
-            onChange={(event) => setOrigin(event.target.value)}
-            placeholder="Rua, número, cidade - UF"
-          />
-        </label>
-        <label>
-          Destino
-          <input
-            required
-            autoComplete="street-address"
-            value={destination}
-            onChange={(event) => setDestination(event.target.value)}
-            placeholder="Rua, número, cidade - UF"
-          />
-        </label>
-        <button type="submit" disabled={isSaving}>
-          {isSaving ? 'Calculando rota...' : 'Gerar link da corrida'}
-        </button>
-      </form>
-      {isSaving && (
-        <p role="status" aria-live="polite">
-          Localizando os endereços e calculando o trajeto...
-        </p>
-      )}
-      {error && <p role="alert">{error}</p>}
-      {rideResult && (
-        <section aria-live="polite">
-          <p>Origem encontrada: {rideResult.origin}</p>
-          <p>Destino encontrado: {rideResult.destination}</p>
-          <p>
-            Tempo estimado da rota: {Math.ceil(rideResult.duration_sec / 60)} min
+    <main className="creator-page">
+      <div className="creator-page__shell">
+        <header className="creator-page__brand">
+          <span className="creator-page__brand-mark" aria-hidden="true">
+            99
+          </span>
+          <span className="creator-page__brand-name">Gerador de corridas</span>
+          <span className="creator-page__brand-tag">ROTAS REAIS</span>
+        </header>
+
+        <section className="creator-page__intro">
+          <p className="creator-page__eyebrow">Compartilhe sua viagem</p>
+          <h1>
+            Sua corrida,
+            <br />
+            em um link.
+          </h1>
+          <p className="creator-page__description">
+            Escolha a origem e o destino. A gente calcula o trajeto para você
+            compartilhar.
           </p>
-          <p>Link da corrida:</p>
-          <a href={rideResult.url}>{rideResult.url}</a>
-          <p>
-            <button type="button" onClick={handleCopyLink}>
+        </section>
+
+        <section className="creator-card" aria-labelledby="creator-card-title">
+          <div className="creator-card__heading">
+            <span className="creator-card__step" aria-hidden="true">
+              01
+            </span>
+            <div>
+              <h2 id="creator-card-title">Defina o trajeto</h2>
+              <p>Onde começa e termina a corrida?</p>
+            </div>
+          </div>
+
+          <form
+            className="creator-form"
+            onSubmit={handleSubmit}
+            aria-busy={isSaving}
+          >
+            <label className="creator-field">
+              <span className="creator-field__label">
+                <span
+                  className="creator-field__marker creator-field__marker--origin"
+                  aria-hidden="true"
+                />
+                Endereço de origem
+              </span>
+              <input
+                required
+                autoComplete="street-address"
+                value={origin}
+                onChange={(event) => setOrigin(event.target.value)}
+                placeholder="Rua, número, cidade - UF"
+                aria-describedby="creator-address-hint"
+              />
+            </label>
+
+            <label className="creator-field">
+              <span className="creator-field__label">
+                <span
+                  className="creator-field__marker creator-field__marker--destination"
+                  aria-hidden="true"
+                />
+                Endereço de destino
+              </span>
+              <input
+                required
+                autoComplete="street-address"
+                value={destination}
+                onChange={(event) => setDestination(event.target.value)}
+                placeholder="Rua, número, cidade - UF"
+                aria-describedby="creator-address-hint"
+              />
+            </label>
+
+            <button
+              className="creator-form__submit"
+              type="submit"
+              disabled={isSaving}
+            >
+              {isSaving && (
+                <span className="creator-form__spinner" aria-hidden="true" />
+              )}
+              {isSaving ? 'Calculando rota...' : 'Gerar link da corrida'}
+            </button>
+          </form>
+
+          <p className="creator-card__hint" id="creator-address-hint">
+            Os endereços são consultados no OpenStreetMap para encontrar uma
+            rota dirigível.
+          </p>
+        </section>
+
+        {isSaving && (
+          <div className="creator-message creator-message--loading" role="status">
+            <span className="creator-form__spinner" aria-hidden="true" />
+            <span>Localizando os endereços e calculando o trajeto...</span>
+          </div>
+        )}
+
+        {error && (
+          <div className="creator-message creator-message--error" role="alert">
+            <span className="creator-message__icon" aria-hidden="true">
+              !
+            </span>
+            <span>{error}</span>
+          </div>
+        )}
+
+        {rideResult && (
+          <section
+            className="creator-result"
+            aria-labelledby="creator-result-title"
+            aria-live="polite"
+          >
+            <div className="creator-result__heading">
+              <div>
+                <p className="creator-result__eyebrow">Tudo pronto</p>
+                <h2 id="creator-result-title">Rota calculada</h2>
+              </div>
+              <span className="creator-result__duration">
+                {Math.ceil(rideResult.duration_sec / 60)} min
+              </span>
+            </div>
+
+            <dl className="creator-result__locations">
+              <div>
+                <dt>Origem encontrada</dt>
+                <dd>{rideResult.origin}</dd>
+              </div>
+              <div>
+                <dt>Destino encontrado</dt>
+                <dd>{rideResult.destination}</dd>
+              </div>
+            </dl>
+
+            <p className="creator-result__link-label">Link para compartilhar</p>
+            <a className="creator-result__link" href={rideResult.url}>
+              {rideResult.url}
+            </a>
+            <button
+              className="creator-result__copy"
+              type="button"
+              onClick={handleCopyLink}
+            >
               Copiar link
             </button>
-          </p>
-          {copyMessage && <p>{copyMessage}</p>}
-        </section>
-      )}
+            {copyMessage && (
+              <p className="creator-result__copy-message" role="status">
+                {copyMessage}
+              </p>
+            )}
+          </section>
+        )}
+
+        <footer className="creator-page__footer">
+          <span className="creator-page__footer-dot" aria-hidden="true" />
+          Rota estimada com dados do OpenStreetMap
+        </footer>
+      </div>
     </main>
   );
 }
