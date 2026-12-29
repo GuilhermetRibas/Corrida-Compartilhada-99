@@ -20,7 +20,9 @@ Variáveis com prefixo `VITE_` são incorporadas ao código entregue ao navegado
 
 Execute `supabase/setup-rides.sql` no SQL Editor do Supabase antes de criar corridas. O script cria `rides` com campos separados para origem (`pickup`), destino (`dropoff`), rota, motorista e veículo, e concede `SELECT` e `INSERT` ao papel `anon` para o MVP. Essas permissões e políticas são permissivas; endureça a RLS antes de armazenar dados sensíveis.
 
-O criador salva origem e destino nos campos `pickup` e `dropoff`; o visualizador consulta a corrida pelo ID.
+O criador consulta os endereços na API pública Nominatim do OpenStreetMap e calcula uma rota de carro pela API pública OSRM antes de salvar a corrida. O visualizador consulta a corrida pelo ID e usa a geometria real, as coordenadas e a duração estimada armazenadas no Supabase para mostrar a mesma rota e simular o avanço do veículo. Os endereços são enviados a esses serviços externos. As APIs públicas não têm garantia de disponibilidade e são indicadas para uso pessoal/baixo volume; para uso maior, configure serviços próprios ou um provedor com SLA. `polyline` aceita uma string Google Encoded Polyline, pontos `{lat, lng}` ou `[lat, lng]`, e GeoJSON `LineString` (coordenadas `[lng, lat]`).
+
+O Leaflet exibe as rotas usando tiles do OpenStreetMap, exigindo conexão com a internet. O tempo é uma estimativa do serviço de rotas, não uma previsão de tráfego em tempo real.
 
 ## GitHub Pages
 
