@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 
-const TILE_LAYER_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_LAYER_URL =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
 const TILE_LAYER_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, and the GIS User Community';
 
 export default function RideMap({
   routePoints,
@@ -79,23 +80,22 @@ export default function RideMap({
     }).addTo(map);
 
     routeLayerRef.current = route;
-    originMarkerRef.current = L.circleMarker(coordinates[0], {
-      radius: 7,
-      color: '#ffffff',
-      weight: 3,
-      fillColor: '#16a34a',
-      fillOpacity: 1,
+    const endpointIcon = L.divIcon({
+      className: 'ride-map__endpoint-icon',
+      html: '<svg viewBox="0 0 32 38" aria-hidden="true"><path d="M16 1C7.7 1 1 7.7 1 16c0 7.1 4.6 11.7 10 14.6L16 37l5-6.4C26.4 27.7 31 23.1 31 16 31 7.7 24.3 1 16 1Z" fill="#26343c" stroke="#d8e0e4" stroke-width="1"/><circle cx="16" cy="16" r="3.5" fill="#49c9b0"/></svg>',
+      iconSize: [32, 38],
+      iconAnchor: [16, 37],
+    });
+    originMarkerRef.current = L.marker(coordinates[0], {
+      icon: endpointIcon,
+      keyboard: false,
+      interactive: false,
     }).addTo(map);
-    destinationMarkerRef.current = L.circleMarker(
-      coordinates[coordinates.length - 1],
-      {
-        radius: 7,
-        color: '#ffffff',
-        weight: 3,
-        fillColor: '#dc2626',
-        fillOpacity: 1,
-      },
-    ).addTo(map);
+    destinationMarkerRef.current = L.marker(coordinates[coordinates.length - 1], {
+      icon: endpointIcon,
+      keyboard: false,
+      interactive: false,
+    }).addTo(map);
     vehicleMarkerRef.current = L.marker(coordinates[0], {
       icon: L.divIcon({
         className: 'ride-map__vehicle-icon',

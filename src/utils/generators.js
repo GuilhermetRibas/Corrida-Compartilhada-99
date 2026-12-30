@@ -1,30 +1,48 @@
-export function generateDemoRideDetails(rideId) {
+const DEMO_DRIVER_AVATAR_COUNT = 6;
+
+function getDemoRideIndex(rideId) {
   const normalizedId =
     typeof rideId === 'string'
       ? rideId.replace(/[^a-z\d]/gi, '').toUpperCase()
       : '';
   const code = (normalizedId.slice(0, 8) || '00000000').padEnd(8, '0');
+  return Number.parseInt(code.slice(0, 4), 16) || 0;
+}
+
+export function getDemoDriverAvatarFilename(rideId) {
+  const avatarIndex = getDemoRideIndex(rideId) % DEMO_DRIVER_AVATAR_COUNT;
+  return `driver-${avatarIndex + 1}.jpg`;
+}
+
+export function generateDemoRideDetails(rideId) {
   const firstNames = [
     'Lucas',
-    'Marina',
     'Rafael',
-    'Amanda',
     'Carlos',
-    'Juliana',
+    'Gabriel',
+    'Felipe',
+    'Bruno',
   ];
   const lastNames = ['Silva', 'Souza', 'Costa', 'Lima', 'Oliveira', 'Pereira'];
   const vehicles = [
-    { make: 'Nissan', model: 'March' },
-    { make: 'Chevrolet', model: 'Onix Plus' },
+    { make: 'Chevrolet', model: 'Onix' },
     { make: 'Hyundai', model: 'HB20' },
-    { make: 'Volkswagen', model: 'Virtus' },
+    { make: 'Renault', model: 'Kwid' },
+    { make: 'Fiat', model: 'Mobi' },
+    { make: 'Fiat', model: 'Argo' },
+    { make: 'Volkswagen', model: 'Polo' },
+    { make: 'Volkswagen', model: 'Gol' },
+    { make: 'Chevrolet', model: 'Prisma' },
+    { make: 'Hyundai', model: 'HB20S' },
+    { make: 'Chevrolet', model: 'Onix Plus' },
     { make: 'Fiat', model: 'Cronos' },
-    { make: 'Toyota', model: 'Corolla' },
+    { make: 'BYD', model: 'Dolphin Mini' },
+    { make: 'BYD', model: 'Dolphin' },
   ];
-  const colors = ['Prata', 'Branco', 'Preto', 'Cinza', 'Azul'];
+  const colors = ['Azul', 'Vermelho', 'Verde', 'Amarelo', 'Prata', 'Laranja'];
   const plateLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-  const index = Number.parseInt(code.slice(0, 4), 16) || 0;
+  const index = getDemoRideIndex(rideId);
   const plate =
     `${plateLetters[index % 26]}${plateLetters[(index >> 3) % 26]}${plateLetters[(index >> 6) % 26]}-${String(index % 10000).padStart(4, '0')}`;
 

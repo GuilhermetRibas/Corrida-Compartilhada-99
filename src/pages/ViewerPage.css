@@ -141,7 +141,7 @@
 
 .ride-card__vehicle-art {
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
 }
 
@@ -154,16 +154,12 @@
 }
 
 .ride-card__avatar {
-  display: grid;
+  display: block;
   width: 38px;
   height: 38px;
   flex: 0 0 auto;
-  place-items: center;
   border-radius: 50%;
-  background: #dce2e8;
-  color: #343a40;
-  font-size: 0.78rem;
-  font-weight: 800;
+  object-fit: cover;
 }
 
 .ride-card__driver-info {
@@ -227,6 +223,18 @@
   border: 0;
   background: transparent;
   transition: transform 900ms linear;
+}
+
+.ride-map__endpoint-icon {
+  border: 0;
+  background: transparent;
+}
+
+.ride-map__endpoint-icon svg {
+  display: block;
+  width: 32px;
+  height: 38px;
+  filter: drop-shadow(0 1px 2px rgb(15 23 42 / 30%));
 }
 
 .ride-map__vehicle-icon img {

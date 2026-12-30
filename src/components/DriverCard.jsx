@@ -1,13 +1,11 @@
 import React from 'react';
-import { generateDemoRideDetails } from '../utils/generators.js';
+import {
+  generateDemoRideDetails,
+  getDemoDriverAvatarFilename,
+} from '../utils/generators.js';
 
 export default function DriverCard({ ride }) {
   const details = generateDemoRideDetails(ride.id);
-  const initials = details.driver.name
-    .split(/\s+/)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join('');
 
   return (
     <section className="ride-card" aria-label="Informações da corrida">
@@ -22,15 +20,17 @@ export default function DriverCard({ ride }) {
         </div>
         <img
           className="ride-card__vehicle-art"
-          src={`${import.meta.env.BASE_URL}images/99pop.webp`}
-          alt="Ilustração de veículo 99Pop"
+          src={`${import.meta.env.BASE_URL}images/vehicles/${details.vehicle.color.toLowerCase()}.jpg`}
+          alt={`Ilustração de carro ${details.vehicle.color.toLowerCase()}`}
         />
       </div>
 
       <div className="ride-card__driver">
-        <span className="ride-card__avatar" aria-hidden="true">
-          {initials}
-        </span>
+        <img
+          className="ride-card__avatar"
+          src={`${import.meta.env.BASE_URL}images/drivers/${getDemoDriverAvatarFilename(ride.id)}`}
+          alt="Foto ilustrativa do motorista"
+        />
         <div className="ride-card__driver-info">
           <p className="ride-card__driver-name">
             {details.driver.name.split(/\s+/)[0].toUpperCase()}

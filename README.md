@@ -22,9 +22,9 @@ Execute `supabase/setup-rides.sql` no SQL Editor do Supabase antes de criar corr
 
 O criador consulta os endereços na API pública Nominatim do OpenStreetMap e calcula uma rota de carro pela API pública OSRM antes de salvar a corrida. O visualizador consulta a corrida pelo ID e usa a geometria real, as coordenadas e a duração estimada armazenadas no Supabase para mostrar a mesma rota e simular o avanço do veículo. Os endereços são enviados a esses serviços externos. As APIs públicas não têm garantia de disponibilidade e são indicadas para uso pessoal/baixo volume; para uso maior, configure serviços próprios ou um provedor com SLA. `polyline` aceita uma string Google Encoded Polyline, pontos `{lat, lng}` ou `[lat, lng]`, e GeoJSON `LineString` (coordenadas `[lng, lat]`).
 
-O Leaflet exibe as rotas usando tiles do OpenStreetMap, exigindo conexão com a internet. O tempo é uma estimativa do serviço de rotas, não uma previsão de tráfego em tempo real.
+O Leaflet exibe as rotas sobre tiles do Esri Light Gray Base, exigindo conexão com a internet. O tempo é uma estimativa do serviço de rotas, não uma previsão de tráfego em tempo real.
 
-O visualizador é uma demonstração, não representa uma corrida real nem é uma tela oficial da 99. Nome do motorista, avaliação, quantidade de corridas, veículo e placa são dados fictícios gerados para cada corrida e não representam informações reais.
+O visualizador é uma demonstração, não representa uma corrida real nem é uma tela oficial da 99. Nomes masculinos de motoristas, avaliação, quantidade de corridas, veículo e placa são dados fictícios gerados para cada corrida e não representam informações reais. Os avatares ilustrativos também variam de forma estável por corrida. Os modelos variam entre Chevrolet Onix, Hyundai HB20, Renault Kwid, Fiat Mobi, Fiat Argo, Volkswagen Polo, Volkswagen Gol, Chevrolet Prisma, Hyundai HB20S, Chevrolet Onix Plus, Fiat Cronos, BYD Dolphin Mini e BYD Dolphin. As ilustrações do cartão também variam conforme a cor fictícia do carro: azul, vermelho, verde, amarelo, prata ou laranja.
 
 ## GitHub Pages
 
