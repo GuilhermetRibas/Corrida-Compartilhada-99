@@ -1,4 +1,4 @@
-# gerador-corridas-99
+# Corrida-Compartilhada-99
 Gerador de link para simular corridas de aplicativos de transporte  no navegador 
 
 ## Executar localmente
@@ -33,4 +33,4 @@ O deploy é feito pelo workflow `.github/workflows/deploy.yml` em cada `push` pa
 1. Em **Settings > Secrets and variables > Actions**, crie `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Use a URL base do projeto e a chave pública `anon`/publishable; nunca use `service_role`.
 2. Em **Settings > Pages**, selecione **Source: GitHub Actions**.
 
-O workflow injeta essas variáveis somente no build, instala dependências com `npm ci` e publica `dist/`. O Vite está configurado com o subcaminho `/gerador-corridas-99/`, correspondente ao nome deste repositório. Se o nome do repositório mudar, atualize `base` em `vite.config.js`. O `.env.local` é ignorado pelo Git.
+O workflow injeta essas variáveis somente no build, instala dependências com `npm ci` e publica `dist/`. O Vite está configurado com o subcaminho `/Corrida-Compartilhada-99/`, correspondente ao nome deste repositório. Se o nome do repositório mudar, atualize `base` em `vite.config.js`. O `.env.local` é ignorado pelo Git.

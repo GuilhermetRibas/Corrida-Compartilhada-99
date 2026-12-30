@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: '/gerador-corridas-99/',
+  base: '/Corrida-Compartilhada-99/',
 });
