@@ -71,7 +71,7 @@ export default function RideMap({
 
     const coordinates = routePoints.map(({ lat, lng }) => [lat, lng]);
     const route = L.polyline(coordinates, {
-      color: '#2563eb',
+      color: '#000000',
       weight: 5,
       opacity: 0.85,
       lineCap: 'round',
