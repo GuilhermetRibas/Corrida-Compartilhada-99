@@ -24,7 +24,7 @@ O criador consulta os endereços na API pública Nominatim do OpenStreetMap e ca
 
 O Leaflet exibe as rotas usando tiles do OpenStreetMap, exigindo conexão com a internet. O tempo é uma estimativa do serviço de rotas, não uma previsão de tráfego em tempo real.
 
-O visualizador é uma demonstração, não representa uma corrida real nem é uma tela oficial da 99. Motorista e placa são dados fictícios gerados por corrida; placas aparecem com o prefixo `DEMO-` e não correspondem ao formato de uma placa real.
+O visualizador é uma demonstração, não representa uma corrida real nem é uma tela oficial da 99. Nome do motorista, avaliação, quantidade de corridas, veículo e placa são dados fictícios gerados para cada corrida e não representam informações reais.
 
 ## GitHub Pages
 

@@ -206,50 +206,89 @@ function distanceBetween(first, second) {
   );
 }
 
-export function interpolateRoutePosition(points, progress) {
+function getRouteSegmentAtProgress(points, progress) {
   if (!Array.isArray(points) || points.length < 2) {
     return null;
   }
 
   const normalizedProgress = Math.min(1, Math.max(0, Number(progress) || 0));
-  const segmentLengths = [];
+  const segments = [];
   let totalDistance = 0;
 
   for (let index = 1; index < points.length; index += 1) {
     const segmentLength = distanceBetween(points[index - 1], points[index]);
-    segmentLengths.push(segmentLength);
-    totalDistance += segmentLength;
+    if (segmentLength > 0) {
+      segments.push({
+        start: points[index - 1],
+        end: points[index],
+        length: segmentLength,
+      });
+      totalDistance += segmentLength;
+    }
   }
 
   if (totalDistance === 0) {
-    return { ...points[0] };
+    return null;
   }
 
   const targetDistance = totalDistance * normalizedProgress;
   let distanceBeforeSegment = 0;
 
-  for (let index = 0; index < segmentLengths.length; index += 1) {
-    const segmentLength = segmentLengths[index];
-    const distanceAfterSegment = distanceBeforeSegment + segmentLength;
+  for (let index = 0; index < segments.length; index += 1) {
+    const segment = segments[index];
+    const distanceAfterSegment = distanceBeforeSegment + segment.length;
 
-    if (targetDistance <= distanceAfterSegment || index === segmentLengths.length - 1) {
-      const segmentProgress =
-        segmentLength === 0
-          ? 0
-          : (targetDistance - distanceBeforeSegment) / segmentLength;
-      const start = points[index];
-      const end = points[index + 1];
-
+    if (targetDistance < distanceAfterSegment || index === segments.length - 1) {
       return {
-        lat: start.lat + (end.lat - start.lat) * segmentProgress,
-        lng: start.lng + (end.lng - start.lng) * segmentProgress,
+        ...segment,
+        progress: (targetDistance - distanceBeforeSegment) / segment.length,
       };
     }
 
-    distanceBeforeSegment = distanceAfterSegment;
+    distanceBeforeSegment += segment.length;
   }
 
-  return { ...points[points.length - 1] };
+  return null;
+}
+
+export function interpolateRoutePosition(points, progress) {
+  if (!Array.isArray(points) || points.length < 2) {
+    return null;
+  }
+
+  const segment = getRouteSegmentAtProgress(points, progress);
+  if (!segment) {
+    return { ...points[0] };
+  }
+
+  return {
+    lat:
+      segment.start.lat +
+      (segment.end.lat - segment.start.lat) * segment.progress,
+    lng:
+      segment.start.lng +
+      (segment.end.lng - segment.start.lng) * segment.progress,
+  };
+}
+
+export function interpolateRouteBearing(points, progress) {
+  const segment = getRouteSegmentAtProgress(points, progress);
+  if (!segment) {
+    return null;
+  }
+
+  const toRadians = (degrees) => (degrees * Math.PI) / 180;
+  const startLatitude = toRadians(segment.start.lat);
+  const endLatitude = toRadians(segment.end.lat);
+  const longitudeDifference = toRadians(segment.end.lng - segment.start.lng);
+  const y = Math.sin(longitudeDifference) * Math.cos(endLatitude);
+  const x =
+    Math.cos(startLatitude) * Math.sin(endLatitude) -
+    Math.sin(startLatitude) * Math.cos(endLatitude) *
+      Math.cos(longitudeDifference);
+  const bearing = (Math.atan2(y, x) * 180) / Math.PI;
+
+  return (bearing + 360) % 360;
 }
 
 export function getRideSimulation(ride, now = Date.now(), routePoints) {
@@ -297,5 +336,6 @@ export function getRideSimulation(ride, now = Date.now(), routePoints) {
     progress,
     remainingSeconds: Math.ceil(Math.max(0, endTime - currentTime) / 1000),
     position: interpolateRoutePosition(points, progress),
+    bearing: interpolateRouteBearing(points, progress),
   };
 }

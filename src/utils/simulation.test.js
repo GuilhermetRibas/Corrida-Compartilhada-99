@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   getRideSimulation,
+  interpolateRouteBearing,
   interpolateRoutePosition,
   normalizePolyline,
 } from './simulation.js';
@@ -48,6 +49,7 @@ test('interpolates by route distance and computes ride timeline states', () => {
   };
 
   assert.deepEqual(interpolateRoutePosition(route, 0.5), { lat: 0, lng: 0.5 });
+  assert.equal(interpolateRouteBearing(route, 0.5), 90);
   assert.equal(getRideSimulation(ride, start - 1000).status, 'pending');
 
   const moving = getRideSimulation(ride, start + 5000);
@@ -55,6 +57,7 @@ test('interpolates by route distance and computes ride timeline states', () => {
   assert.equal(moving.progress, 0.5);
   assert.equal(moving.remainingSeconds, 5);
   assert.deepEqual(moving.position, { lat: 0, lng: 0.5 });
+  assert.equal(moving.bearing, 90);
 
   const completed = getRideSimulation(ride, start + 15000);
   assert.equal(completed.status, 'completed');
@@ -73,4 +76,16 @@ test('rejects invalid simulation intervals and empty routes', () => {
   assert.equal(getRideSimulation(ride), null);
   assert.deepEqual(normalizePolyline([]), []);
   assert.equal(interpolateRoutePosition([], 0.5), null);
+  assert.equal(interpolateRouteBearing([], 0.5), null);
+});
+
+test('updates bearing when the route turns', () => {
+  const route = [
+    { lat: 0, lng: 0 },
+    { lat: 0, lng: 1 },
+    { lat: 1, lng: 1 },
+  ];
+
+  assert.equal(interpolateRouteBearing(route, 0.25), 90);
+  assert.equal(interpolateRouteBearing(route, 0.75), 0);
 });

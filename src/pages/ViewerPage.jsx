@@ -15,12 +15,6 @@ import './ViewerPage.css';
 
 const RideMap = lazy(() => import('../components/RideMap.jsx'));
 
-const STATUS_LABELS = {
-  pending: 'Simulação aguardando início',
-  in_progress: 'Simulação em andamento',
-  completed: 'Simulação concluída',
-};
-
 export default function ViewerPage({ rideId }) {
   const [ride, setRide] = useState(null);
   const [error, setError] = useState('');
@@ -95,9 +89,6 @@ export default function ViewerPage({ rideId }) {
   }
 
   const hasValidRoute = routePoints.length >= 2;
-  const statusLabel = simulation
-    ? STATUS_LABELS[simulation.status]
-    : 'Dados da simulação inválidos';
 
   return (
     <main className="ride-viewer">
@@ -107,6 +98,7 @@ export default function ViewerPage({ rideId }) {
             <RideMap
               routePoints={routePoints}
               vehiclePosition={simulation?.position ?? routePoints[0]}
+              vehicleBearing={simulation?.bearing}
             />
           </Suspense>
         ) : (
@@ -116,29 +108,8 @@ export default function ViewerPage({ rideId }) {
         )}
       </div>
 
-      <header className="ride-viewer__top">
-        <span
-          className={`ride-viewer__status ride-viewer__status--${simulation?.status || 'invalid'}`}
-          role="status"
-        >
-          <span aria-hidden="true" />
-          {statusLabel}
-        </span>
-        <span
-          className="ride-viewer__demo-badge"
-          aria-label="Demonstração com dados fictícios"
-        >
-          DEMONSTRAÇÃO
-        </span>
-        {!hasValidRoute && (
-          <span className="ride-viewer__route-warning">
-            Rota indisponível
-          </span>
-        )}
-      </header>
-
       <div className="ride-viewer__bottom-sheet">
-        <DriverCard ride={ride} simulation={simulation} />
+        <DriverCard ride={ride} />
       </div>
     </main>
   );
