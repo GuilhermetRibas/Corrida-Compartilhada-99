@@ -1,9 +1,18 @@
 import { supabase } from './supabaseClient.js';
 import { geocodeAddress } from './geocoding.js';
 import { getDrivingRoute } from './routing.js';
-import { generateDemoRideDetails } from '../utils/generators.js';
+import {
+  DEMO_VEHICLE_COLORS,
+  DEMO_VEHICLE_MODELS,
+  generateDemoRideDetails,
+} from '../utils/generators.js';
 
-export async function createRide({ origin, destination }) {
+export async function createRide({
+  origin,
+  destination,
+  vehicleColor,
+  vehicleModel,
+}) {
   const originAddress = typeof origin === 'string' ? origin.trim() : '';
   const destinationAddress =
     typeof destination === 'string' ? destination.trim() : '';
@@ -12,11 +21,28 @@ export async function createRide({ origin, destination }) {
     throw new Error('Informe os endereços de origem e destino.');
   }
 
+  if (
+    vehicleColor !== undefined &&
+    vehicleColor !== null &&
+    vehicleColor !== '' &&
+    !DEMO_VEHICLE_COLORS.includes(vehicleColor)
+  ) {
+    throw new Error('Selecione uma cor de veículo válida.');
+  }
+  if (
+    vehicleModel !== undefined &&
+    vehicleModel !== null &&
+    vehicleModel !== '' &&
+    !DEMO_VEHICLE_MODELS.some((vehicle) => vehicle.model === vehicleModel)
+  ) {
+    throw new Error('Selecione um modelo de veículo válido.');
+  }
+
   const pickup = await geocodeAddress(originAddress);
   const dropoff = await geocodeAddress(destinationAddress);
   const route = await getDrivingRoute(pickup, dropoff);
   const id = crypto.randomUUID();
-  const demoDetails = generateDemoRideDetails(id);
+  const demoDetails = generateDemoRideDetails(id, vehicleColor, vehicleModel);
   const { error } = await supabase.from('rides').insert({
     id,
     provider: 'Demonstração',

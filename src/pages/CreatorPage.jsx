@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
 import { createRide } from '../services/rideCreator.js';
+import {
+  DEMO_VEHICLE_COLORS,
+  DEMO_VEHICLE_MODELS,
+} from '../utils/generators.js';
 import './CreatorPage.css';
 
 export default function CreatorPage() {
   const [origin, setOrigin] = useState('');
   const [destination, setDestination] = useState('');
+  const [vehicleColor, setVehicleColor] = useState('');
+  const [vehicleModel, setVehicleModel] = useState('');
   const [rideResult, setRideResult] = useState(null);
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -21,6 +27,8 @@ export default function CreatorPage() {
       const result = await createRide({
         origin: origin.trim(),
         destination: destination.trim(),
+        vehicleColor,
+        vehicleModel,
       });
       setRideResult(result);
     } catch (saveError) {
@@ -119,6 +127,42 @@ export default function CreatorPage() {
               />
             </label>
 
+            <label className="creator-field">
+              <span className="creator-field__label">
+                Modelo do carro (opcional)
+              </span>
+              <select
+                value={vehicleModel}
+                onChange={(event) => setVehicleModel(event.target.value)}
+                aria-describedby="creator-vehicle-hint"
+              >
+                <option value="">Aleatório</option>
+                {DEMO_VEHICLE_MODELS.map(({ make, model }) => (
+                  <option key={model} value={model}>
+                    {make} {model}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="creator-field">
+              <span className="creator-field__label">
+                Cor do carro (opcional)
+              </span>
+              <select
+                value={vehicleColor}
+                onChange={(event) => setVehicleColor(event.target.value)}
+                aria-describedby="creator-vehicle-hint"
+              >
+                <option value="">Aleatória</option>
+                {DEMO_VEHICLE_COLORS.map((color) => (
+                  <option key={color} value={color}>
+                    {color}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               className="creator-form__submit"
               type="submit"
@@ -134,6 +178,10 @@ export default function CreatorPage() {
           <p className="creator-card__hint" id="creator-address-hint">
             Os endereços são consultados no OpenStreetMap para encontrar uma
             rota dirigível.
+          </p>
+          <p className="creator-card__hint" id="creator-vehicle-hint">
+            Se deixar o modelo ou a cor como aleatórios, serão escolhidos
+            automaticamente.
           </p>
         </section>
 

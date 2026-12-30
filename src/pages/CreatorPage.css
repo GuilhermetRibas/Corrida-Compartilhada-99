@@ -181,7 +181,8 @@
   color: #ef4444;
 }
 
-.creator-field input {
+.creator-field input,
+.creator-field select {
   width: 100%;
   min-height: 56px;
   padding: 0 15px;
@@ -202,7 +203,8 @@
   color: #8a97a9;
 }
 
-.creator-field input:focus {
+.creator-field input:focus,
+.creator-field select:focus {
   border-color: #2563eb;
   background: #ffffff;
   box-shadow: 0 0 0 4px rgb(37 99 235 / 13%);
@@ -453,6 +455,7 @@
   }
 
   .creator-field input,
+  .creator-field select,
   .creator-form__submit,
   .creator-result__copy {
     transition: none;

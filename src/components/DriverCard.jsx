@@ -2,10 +2,15 @@ import React from 'react';
 import {
   generateDemoRideDetails,
   getDemoDriverAvatarFilename,
+  getDemoVehicleImageFilename,
 } from '../utils/generators.js';
 
 export default function DriverCard({ ride }) {
-  const details = generateDemoRideDetails(ride.id);
+  const details = generateDemoRideDetails(
+    ride.id,
+    ride.vehicle?.color,
+    ride.vehicle?.model,
+  );
 
   return (
     <section className="ride-card" aria-label="Informações da corrida">
@@ -20,7 +25,7 @@ export default function DriverCard({ ride }) {
         </div>
         <img
           className="ride-card__vehicle-art"
-          src={`${import.meta.env.BASE_URL}images/vehicles/${details.vehicle.color.toLowerCase()}.jpg`}
+          src={`${import.meta.env.BASE_URL}images/vehicles/${getDemoVehicleImageFilename(details.vehicle.color)}`}
           alt={`Ilustração de carro ${details.vehicle.color.toLowerCase()}`}
         />
       </div>

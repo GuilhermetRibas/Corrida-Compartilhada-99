@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
 import {
+  DEMO_VEHICLE_COLORS,
+  DEMO_VEHICLE_MODELS,
   generateDemoRideDetails,
   getDemoDriverAvatarFilename,
+  getDemoVehicleImageFilename,
 } from './generators.js';
 
 test('generates stable driver and vehicle details', () => {
@@ -20,6 +23,61 @@ test('generates stable driver and vehicle details', () => {
   assert.equal(firstResult.driver.is_demo, true);
   assert.match(firstResult.vehicle.plate, /^[A-Z]{3}-[0-9]{4}$/);
   assert.equal(firstResult.vehicle.is_demo, true);
+});
+
+test('uses a selected vehicle color and randomizes when none is selected', () => {
+  const rideId = '9cbf7835-0823-4095-85e0-5ee01aefffd1';
+
+  assert.equal(
+    generateDemoRideDetails(rideId, 'Preto').vehicle.color,
+    'Preto',
+  );
+  assert.equal(
+    generateDemoRideDetails(rideId, '').vehicle.color,
+    generateDemoRideDetails(rideId).vehicle.color,
+  );
+  assert.throws(() => generateDemoRideDetails(rideId, 'Roxo'), {
+    message: 'Cor de veículo de demonstração inválida: Roxo',
+  });
+});
+
+test('uses a selected vehicle model and randomizes when none is selected', () => {
+  const rideId = '9cbf7835-0823-4095-85e0-5ee01aefffd1';
+  const selectedVehicle = generateDemoRideDetails(
+    rideId,
+    'Preto',
+    'Dolphin Mini',
+  ).vehicle;
+
+  assert.equal(selectedVehicle.make, 'BYD');
+  assert.equal(selectedVehicle.model, 'Dolphin Mini');
+  assert.equal(selectedVehicle.color, 'Preto');
+  assert.equal(
+    generateDemoRideDetails(rideId, '', '').vehicle.model,
+    generateDemoRideDetails(rideId).vehicle.model,
+  );
+  assert.throws(
+    () => generateDemoRideDetails(rideId, '', 'Modelo inválido'),
+    { message: 'Modelo de veículo de demonstração inválido: Modelo inválido' },
+  );
+  assert.deepEqual(
+    new Set(DEMO_VEHICLE_MODELS.map(({ make, model }) => `${make} ${model}`)),
+    new Set([
+      'Chevrolet Onix',
+      'Hyundai HB20',
+      'Renault Kwid',
+      'Fiat Mobi',
+      'Fiat Argo',
+      'Volkswagen Polo',
+      'Volkswagen Gol',
+      'Chevrolet Prisma',
+      'Hyundai HB20S',
+      'Chevrolet Onix Plus',
+      'Fiat Cronos',
+      'BYD Dolphin Mini',
+      'BYD Dolphin',
+    ]),
+  );
 });
 
 test('varies driver names using only the selected masculine names', () => {
@@ -73,8 +131,11 @@ test('varies vehicle models across the requested fleet', () => {
   assert.deepEqual(new Set(generatedModels), expectedModels);
 });
 
-test('generates colors with corresponding vehicle illustrations', () => {
+test('prefers neutral vehicle colors and provides matching illustrations', () => {
   const expectedColors = new Set([
+    'Branco',
+    'Cinza',
+    'Preto',
     'Azul',
     'Vermelho',
     'Verde',
@@ -83,17 +144,22 @@ test('generates colors with corresponding vehicle illustrations', () => {
     'Laranja',
   ]);
   const rideIds = Array.from(
-    { length: expectedColors.size * 32 },
+    { length: 18 * 32 },
     (_, index) => `${index.toString(16).padStart(4, '0')}-0000`,
   );
   const generatedColors = rideIds.map(
     (rideId) => generateDemoRideDetails(rideId).vehicle.color,
   );
 
+  assert.deepEqual(new Set(DEMO_VEHICLE_COLORS), expectedColors);
   assert.deepEqual(new Set(generatedColors), expectedColors);
+  const preferredColorCount = generatedColors.filter((color) =>
+    ['Branco', 'Cinza', 'Preto'].includes(color),
+  ).length;
+  assert.equal(preferredColorCount, (rideIds.length * 2) / 3);
   for (const color of expectedColors) {
     const illustration = new URL(
-      `../../public/images/vehicles/${color.toLowerCase()}.jpg`,
+      `../../public/images/vehicles/${getDemoVehicleImageFilename(color)}`,
       import.meta.url,
     );
     assert.ok(existsSync(illustration), `Missing illustration for ${color}`);
